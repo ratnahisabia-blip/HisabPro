@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ডেইলি কোটি টাকা | Daily Koti Taka</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Hind Siliguri for crisp Bengali & Inter for English -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Hind Siliguri"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            850: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: contain;
+        }
+        /* Smooth button press effect */
+        .tap-btn:active {
+            transform: scale(0.94);
+        }
+        /* Hide scrollbars cleanly */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans antialiased">
+
+    <!-- Main Mobile-First Container -->
+    <div class="w-full max-w-md mx-auto bg-slate-50 min-h-screen flex flex-col shadow-2xl relative pb-20">
+
+        <!-- Header -->
+        <header class="bg-gradient-to-br from-emerald-700 via-emerald-800 to-teal-900 text-white px-4 pt-5 pb-16 rounded-b-[2rem] shadow-lg sticky top-0 z-20">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="bg-white/20 backdrop-blur-md p-2 rounded-xl border border-white/20">
+                        <i data-lucide="wallet" class="w-6 h-6 text-amber-300"></i>
+                    </div>
+                    <div>
+                        <h1 id="app-title" class="text-xl font-bold leading-tight tracking-wide">ডেইলি কোটি টাকা</h1>
+                        <p id="app-subtitle" class="text-xs text-emerald-100/90 font-medium">অফলাইন আয়-ব্যয়ের হিসাব</p>
+                    </div>
+                </div>
+
+                <!-- Language Toggle & Backup Button -->
+                <div class="flex items-center gap-2">
+                    <button id="lang-toggle-btn" onclick="toggleLanguage()" class="tap-btn bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-full transition flex items-center gap-1.5 shadow-sm">
+                        <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+                        <span id="lang-toggle-label">English</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Summary Dashboard Card (Overlaps Header) -->
+        <section class="px-4 -mt-12 z-30">
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-100 p-4 space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                    <span id="today-date-badge" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full flex items-center gap-1">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                        <span id="today-date-text">--</span>
+                    </span>
+                    <span id="offline-badge" class="text-[11px] font-medium text-slate-500 flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+                        <span data-i18n="offlineSafe">অফলাইনে সুরক্ষিত</span>
+                    </span>
+                </div>
+
+                <!-- Primary Highlight: Today's Net Balance -->
+                <div class="text-center py-1">
+                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider" data-i18n="todayBalance">আজকের হাতে আছে (ব্যালেন্স)</p>
+                    <div id="today-balance" class="text-3xl font-extrabold text-slate-900 mt-0.5 tracking-tight">৳ ০</div>
+                </div>
+
+                <!-- Income vs Expense Mini Cards -->
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <!-- Today's Income -->
+                    <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3 flex flex-col">
+                        <div class="flex items-center gap-1.5 text-emerald-700 text-xs font-semibold">
+                            <div class="bg-emerald-600 text-white p-1 rounded-lg">
+                                <i data-lucide="arrow-down-left" class="w-3.5 h-3.5"></i>
+                            </div>
+                            <span data-i18n="todayIncome">আজকের রোজগার</span>
+                        </div>
+                        <div id="today-income" class="text-xl font-bold text-emerald-800 mt-1.5">৳ ০</div>
+                    </div>
+
+                    <!-- Today's Expense -->
+                    <div class="bg-rose-50 border border-rose-100 rounded-2xl p-3 flex flex-col">
+                        <div class="flex items-center gap-1.5 text-rose-700 text-xs font-semibold">
+                            <div class="bg-rose-600 text-white p-1 rounded-lg">
+                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                            </div>
+                            <span data-i18n="todayExpense">আজকের খরচ</span>
+                        </div>
+                        <div id="today-expense" class="text-xl font-bold text-rose-800 mt-1.5">৳ ০</div>
+                    </div>
+                </div>
+
+                <!-- All-time Total Bar -->
+                <div class="bg-slate-50 rounded-xl px-3 py-2 flex items-center justify-between text-xs border border-slate-100">
+                    <span class="font-medium text-slate-500" data-i18n="allTimeBalance">মোট জমানো (সর্বমোট):</span>
+                    <span id="alltime-balance" class="font-bold text-slate-800">৳ ০</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dynamic Tab Content Area -->
+        <main class="flex-1 px-4 mt-4 space-y-4">
+
+            <!-- TAB 1: HOME (Quick Add + Today's Log) -->
+            <div id="tab-home" class="space-y-4">
+
+                <!-- Mode Switcher: Income vs Expense -->
+                <div class="bg-slate-200/80 p-1.5 rounded-2xl grid grid-cols-2 gap-1.5">
+                    <button id="mode-expense-btn" onclick="setMode('expense')" class="tap-btn py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all duration-200 shadow-sm bg-rose-600 text-white">
+                        <i data-lucide="minus-circle" class="w-4 h-4"></i>
+                        <span data-i18n="expenseMode">খরচ (Expense)</span>
+                    </button>
+                    <button id="mode-income-btn" onclick="setMode('income')" class="tap-btn py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all duration-200 text-slate-600 hover:bg-white/60">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span data-i18n="incomeMode">রোজগার (Income)</span>
+                    </button>
+                </div>
+
+                <!-- Optional Note Input -->
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                        <i data-lucide="pencil-line" class="w-4 h-4"></i>
+                    </div>
+                    <input type="text" id="note-input" placeholder="কীসের খরচ বা রোজগার? (ঐচ্ছিক নোট)" class="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition shadow-sm">
+                </div>
+
+                <!-- Quick Click Amount Buttons Grid -->
+                <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 id="quick-grid-title" class="text-sm font-bold text-slate-700 flex items-center gap-1.5">
+                            <i data-lucide="zap" class="w-4 h-4 text-amber-500"></i>
+                            <span data-i18n="quickAddTitle">এক ক্লিকে খরচ যোগ করুন</span>
+                        </h2>
+                        <span id="mode-indicator-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">খরচ মোড</span>
+                    </div>
+
+                    <!-- Grid of Preset Amounts (10 to 1,00,000+) -->
+                    <div id="amount-buttons-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+                        <!-- Generated via JS -->
+                    </div>
+
+                    <!-- Custom Amount Entry -->
+                    <div class="mt-4 pt-3 border-t border-slate-100">
+                        <label class="block text-xs font-semibold text-slate-500 mb-1.5" data-i18n="customAmountLabel">অন্য কোনো পরিমাণ (নিজে লিখুন):</label>
+                        <div class="flex gap-2">
+                            <div class="relative flex-1">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center font-bold text-slate-500">৳</span>
+                                <input type="number" id="custom-amount-input" min="1" step="any" placeholder="যেমন: 350" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 py-2.5 text-base font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <button id="custom-add-btn" onclick="addCustomAmount()" class="tap-btn px-5 py-2.5 rounded-xl font-bold text-sm text-white bg-rose-600 hover:bg-rose-700 shadow-md transition flex items-center gap-1.5">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                <span data-i18n="addBtn">যোগ</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Today's Transactions List -->
+                <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                            <i data-lucide="list" class="w-4 h-4 text-emerald-600"></i>
+                            <span data-i18n="todayLogsTitle">আজকের তালিকা</span>
+                        </h3>
+                        <span id="today-count-badge" class="text-xs font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0</span>
+                    </div>
+                    <div id="today-transactions-list" class="space-y-2.5">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: DAILY HISTORY (Grouped by Date) -->
+            <div id="tab-history" class="hidden space-y-4">
+                <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-800" data-i18n="dailyHistoryTitle">প্রতিদিনের হিসাব</h2>
+                            <p class="text-xs text-slate-500" data-i18n="dailyHistorySub">তারিখ অনুযায়ী মোট আয় ও ব্যয়</p>
+                        </div>
+                        <div class="bg-emerald-50 text-emerald-700 p-2 rounded-xl">
+                            <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+
+                    <!-- Summary of All Time -->
+                    <div class="grid grid-cols-2 gap-2.5 mb-4">
+                        <div class="bg-emerald-50 rounded-2xl p-3 border border-emerald-100">
+                            <p class="text-[11px] font-semibold text-emerald-700" data-i18n="totalIncomeAll">সর্বমোট রোজগার</p>
+                            <p id="history-total-income" class="text-lg font-bold text-emerald-800">৳ ০</p>
+                        </div>
+                        <div class="bg-rose-50 rounded-2xl p-3 border border-rose-100">
+                            <p class="text-[11px] font-semibold text-rose-700" data-i18n="totalExpenseAll">সর্বমোট খরচ</p>
+                            <p id="history-total-expense" class="text-lg font-bold text-rose-800">৳ ০</p>
+                        </div>
+                    </div>
+
+                    <div id="daily-history-container" class="space-y-3">
+                        <!-- Grouped day cards rendered via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: SETTINGS & BACKUP -->
+            <div id="tab-backup" class="hidden space-y-4">
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-4">
+                    <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+                        <div class="bg-emerald-100 text-emerald-700 p-2.5 rounded-2xl">
+                            <i data-lucide="shield-check" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-800" data-i18n="backupTitle">ডাটা সুরক্ষা ও ব্যাকআপ</h2>
+                            <p class="text-xs text-slate-500" data-i18n="backupSub">আপনার সমস্ত হিসাব ফোনের মেমোরিতে নিরাপদে সেভ থাকে</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-3.5 text-xs text-emerald-900 leading-relaxed flex items-start gap-2.5">
+                        <i data-lucide="info" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                        <p data-i18n="backupInfoText">ইন্টারনেট না থাকলেও এই অ্যাপটি সম্পূর্ণ কাজ করবে। অতিরিক্ত নিরাপত্তার জন্য মাঝে মাঝে আপনার হিসাব ব্যাকআপ ফাইল হিসেবে ডাউনলোড করে রাখতে পারেন।</p>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="space-y-3 pt-1">
+                        <!-- Download JSON Backup -->
+                        <button onclick="exportJSON()" class="tap-btn w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3.5 px-4 rounded-2xl shadow-sm flex items-center justify-between transition">
+                            <span class="flex items-center gap-2.5">
+                                <i data-lucide="download" class="w-5 h-5"></i>
+                                <span data-i18n="downloadBackupBtn">ব্যাকআপ ডাউনলোড করুন (JSON)</span>
+                            </span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 opacity-80"></i>
+                        </button>
+
+                        <!-- Export CSV for Excel -->
+                        <button onclick="exportCSV()" class="tap-btn w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-3.5 px-4 rounded-2xl shadow-sm flex items-center justify-between transition">
+                            <span class="flex items-center gap-2.5">
+                                <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                                <span data-i18n="exportCsvBtn">এক্সেল / CSV হিসেবে সেভ করুন</span>
+                            </span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 opacity-80"></i>
+                        </button>
+
+                        <!-- Restore JSON Backup -->
+                        <label class="tap-btn w-full bg-white border-2 border-dashed border-emerald-300 hover:bg-emerald-50 text-emerald-800 font-semibold py-3.5 px-4 rounded-2xl flex items-center justify-between cursor-pointer transition">
+                            <span class="flex items-center gap-2.5">
+                                <i data-lucide="upload" class="w-5 h-5 text-emerald-600"></i>
+                                <span data-i18n="restoreBackupBtn">ব্যাকআপ থেকে ফিরিয়ে আনুন (Restore)</span>
+                            </span>
+                            <input type="file" id="restore-file-input" accept=".json" onchange="importJSON(event)" class="hidden">
+                            <i data-lucide="folder-open" class="w-4 h-4 text-emerald-600"></i>
+                        </label>
+                    </div>
+
+                    <!-- Storage Stats -->
+                    <div class="border-t border-slate-100 pt-3 flex items-center justify-between text-xs text-slate-500">
+                        <span data-i18n="totalEntriesLabel">মোট এন্ট্রি সংখ্যা:</span>
+                        <span id="total-entries-count" class="font-bold text-slate-800">0</span>
+                    </div>
+
+                    <!-- Danger Zone: Clear All Data -->
+                    <div class="pt-2">
+                        <button onclick="confirmClearAll()" class="tap-btn w-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold py-3 px-4 rounded-2xl flex items-center justify-center gap-2 text-xs transition">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            <span data-i18n="clearAllBtn">সব ডাটা মুছে ফেলুন (সতর্কতা)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Bottom Navigation Bar -->
+        <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-slate-200 px-6 py-2 flex items-center justify-between z-40 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+            <button id="nav-home" onclick="switchTab('home')" class="tap-btn flex flex-col items-center gap-0.5 text-emerald-700 font-bold text-xs px-3 py-1">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span data-i18n="navHome">হোম</span>
+            </button>
+            <button id="nav-history" onclick="switchTab('history')" class="tap-btn flex flex-col items-center gap-0.5 text-slate-400 font-medium text-xs px-3 py-1">
+                <i data-lucide="history" class="w-5 h-5"></i>
+                <span data-i18n="navHistory">প্রতিদিনের হিসাব</span>
+            </button>
+            <button id="nav-backup" onclick="switchTab('backup')" class="tap-btn flex flex-col items-center gap-0.5 text-slate-400 font-medium text-xs px-3 py-1">
+                <i data-lucide="database" class="w-5 h-5"></i>
+                <span data-i18n="navBackup">ব্যাকআপ</span>
+            </button>
+        </nav>
+
+        <!-- Toast Notification with Undo -->
+        <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 w-[92%] max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-3 z-50 transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
+            <div class="flex items-center gap-2.5 text-sm font-medium">
+                <span id="toast-icon" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+                <span id="toast-message">--</span>
+            </div>
+            <button id="toast-undo-btn" onclick="undoLastTransaction()" class="hidden bg-white/20 hover:bg-white/30 text-amber-300 text-xs font-bold px-3 py-1.5 rounded-xl shrink-0 transition">
+                বাতিল
+            </button>
+        </div>
+
+        <!-- Custom Confirmation Modal (No browser alert/confirm) -->
+        <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+            <div class="bg-white rounded-3xl max-w-xs w-full p-5 shadow-2xl text-center space-y-4">
+                <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 id="modal-title" class="text-base font-bold text-slate-900">নিশ্চিত করুন</h3>
+                    <p id="modal-desc" class="text-xs text-slate-500 mt-1">আপনি কি নিশ্চিত?</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <button onclick="closeModal()" class="tap-btn py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm hover:bg-slate-200 transition" id="modal-cancel-btn">না, রাখুন</button>
+                    <button id="modal-confirm-btn" class="tap-btn py-2.5 rounded-xl bg-rose-600 text-white font-semibold text-sm hover:bg-rose-700 transition">হ্যাঁ, মুছুন</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. APP STATE & LOCALSTORAGE KEYS
+        // ============================================================
+        const STORAGE_KEY_TX = 'daily_koti_taka_transactions_v1';
+        const STORAGE_KEY_LANG = 'daily_koti_taka_lang_v1';
+
+        // Quick-click amount options starting from 10 Taka up to 1,00,000 Taka
+        const PRESET_AMOUNTS = [
+            10, 20, 50, 100,
+            200, 500, 1000, 2000,
+            5000, 10000, 50000, 100000
+        ];
+
+        let state = {
+            transactions: [],
+            lang: 'bn', // default Bengali
+            mode: 'expense', // 'expense' or 'income'
+            activeTab: 'home',
+            lastAddedId: null
+        };
+
+        let pendingModalAction = null;
+        let toastTimer = null;
+
+        // ============================================================
+        // 2. TRANSLATIONS (BENGALI & ENGLISH)
+        // ============================================================
+        const i18n = {
+            bn: {
+                appTitle: 'ডেইলি কোটি টাকা',
+                appSubtitle: 'অফলাইন আয়-ব্যয়ের হিসাব',
+                langToggle: 'English',
+                offlineSafe: 'অফলাইনে সুরক্ষিত',
+                todayBalance: 'আজকের হাতে আছে (ব্যালেন্স)',
+                todayIncome: 'আজকের রোজগার',
+                todayExpense: 'আজকের খরচ',
+                allTimeBalance: 'মোট জমানো (সর্বমোট):',
+                expenseMode: 'খরচ (Expense)',
+                incomeMode: 'রোজগার (Income)',
+                notePlaceholder: 'কীসের খরচ বা রোজগার? (ঐচ্ছিক নোট)',
+                quickAddExpense: 'এক ক্লিকে খরচ যোগ করুন',
+                quickAddIncome: 'এক ক্লিকে রোজগার যোগ করুন',
+                expenseBadge: 'খরচ মোড',
+                incomeBadge: 'রোজগার মোড',
+                customAmountLabel: 'অন্য কোনো পরিমাণ (নিজে লিখুন):',
+                customPlaceholder: 'যেমন: 350',
+                addBtn: 'যোগ',
+                todayLogsTitle: 'আজকের তালিকা',
+                noTxToday: 'আজকে এখনো কোনো হিসাব যোগ করা হয়নি।',
+                dailyHistoryTitle: 'প্রতিদিনের হিসাব',
+                dailyHistorySub: 'তারিখ অনুযায়ী মোট আয় ও ব্যয়',
+                totalIncomeAll: 'সর্বমোট রোজগার',
+                totalExpenseAll: 'সর্বমোট খরচ',
+                noHistory: 'এখনো কোনো হিসাবের ইতিহাস নেই।',
+                backupTitle: 'ডাটা সুরক্ষা ও ব্যাকআপ',
+                backupSub: 'আপনার সমস্ত হিসাব ফোনের মেমোরিতে নিরাপদে সেভ থাকে',
+                backupInfoText: 'ইন্টারনেট না থাকলেও এই অ্যাপটি সম্পূর্ণ কাজ করবে। অতিরিক্ত নিরাপত্তার জন্য মাঝে মাঝে আপনার হিসাব ব্যাকআপ ফাইল হিসেবে ডাউনলোড করে রাখতে পারেন।',
+                downloadBackupBtn: 'ব্যাকআপ ডাউনলোড করুন (JSON)',
+                exportCsvBtn: 'এক্সেল / CSV হিসেবে সেভ করুন',
+                restoreBackupBtn: 'ব্যাকআপ থেকে ফিরিয়ে আনুন (Restore)',
+                totalEntriesLabel: 'মোট এন্ট্রি সংখ্যা:',
+                clearAllBtn: 'সব ডাটা মুছে ফেলুন (সতর্কতা)',
+                navHome: 'হোম',
+                navHistory: 'প্রতিদিনের হিসাব',
+                navBackup: 'ব্যাকআপ',
+                undoBtn: 'বাতিল',
+                addedExpenseToast: 'খরচ যোগ হয়েছে:',
+                addedIncomeToast: 'রোজগার যোগ হয়েছে:',
+                deletedToast: 'হিসাব মুছে ফেলা হয়েছে',
+                undoneToast: 'শেষ এন্ট্রি বাতিল করা হয়েছে',
+                invalidAmount: 'সঠিক টাকার পরিমাণ লিখুন',
+                incomeLabel: 'রোজগার',
+                expenseLabel: 'খরচ',
+                netLabel: 'ব্যালেন্স',
+                deleteConfirmTitle: 'হিসাবটি মুছে ফেলবেন?',
+                deleteConfirmDesc: 'এই এন্ট্রিটি মুছে ফেললে আর ফিরিয়ে আনা যাবে না।',
+                clearConfirmTitle: 'সব ডাটা মুছে ফেলবেন?',
+                clearConfirmDesc: 'আপনার সমস্ত দিনের হিসাব স্থায়ীভাবে মুছে যাবে। ব্যাকআপ নিয়ে রাখার পরামর্শ দেওয়া হলো।',
+                cancelBtn: 'না, রাখুন',
+                confirmDeleteBtn: 'হ্যাঁ, মুছুন',
+                backupSuccess: 'ব্যাকআপ ফাইল ডাউনলোড হয়েছে!',
+                restoreSuccess: 'ডাটা সফলভাবে ফিরিয়ে আনা হয়েছে!',
+                restoreError: 'সঠিক ব্যাকআপ ফাইল নির্বাচন করুন।'
+            },
+            en: {
+                appTitle: 'Daily Koti Taka',
+                appSubtitle: 'Offline Income & Expense Tracker',
+                langToggle: 'বাংলা',
+                offlineSafe: 'Offline Safe',
+                todayBalance: "Today's Net Balance",
+                todayIncome: "Today's Income",
+                todayExpense: "Today's Expense",
+                allTimeBalance: 'All-Time Net Total:',
+                expenseMode: 'Expense (খরচ)',
+                incomeMode: 'Income (রোজগার)',
+                notePlaceholder: 'What is this for? (Optional note)',
+                quickAddExpense: 'One-Tap Quick Expense',
+                quickAddIncome: 'One-Tap Quick Income',
+                expenseBadge: 'Expense Mode',
+                incomeBadge: 'Income Mode',
+                customAmountLabel: 'Custom Amount (Type manually):',
+                customPlaceholder: 'e.g. 350',
+                addBtn: 'Add',
+                todayLogsTitle: "Today's Transactions",
+                noTxToday: 'No entries added today yet.',
+                dailyHistoryTitle: 'Daily History',
+                dailyHistorySub: 'Total income & expense grouped by date',
+                totalIncomeAll: 'All-Time Income',
+                totalExpenseAll: 'All-Time Expense',
+                noHistory: 'No history records found yet.',
+                backupTitle: 'Data Safety & Backup',
+                backupSub: 'All your data is safely stored on your phone',
+                backupInfoText: 'This app works 100% offline. For extra safety, download a JSON backup file occasionally so you never lose your records.',
+                downloadBackupBtn: 'Download Backup (JSON)',
+                exportCsvBtn: 'Export to Excel / CSV',
+                restoreBackupBtn: 'Restore from Backup File',
+                totalEntriesLabel: 'Total Entries Saved:',
+                clearAllBtn: 'Clear All Data (Danger)',
+                navHome: 'Home',
+                navHistory: 'Daily Log',
+                navBackup: 'Backup',
+                undoBtn: 'Undo',
+                addedExpenseToast: 'Added Expense:',
+                addedIncomeToast: 'Added Income:',
+                deletedToast: 'Entry deleted',
+                undoneToast: 'Last entry undone',
+                invalidAmount: 'Please enter a valid amount',
+                incomeLabel: 'Income',
+                expenseLabel: 'Expense',
+                netLabel: 'Balance',
+                deleteConfirmTitle: 'Delete this entry?',
+                deleteConfirmDesc: 'Once deleted, this entry cannot be recovered.',
+                clearConfirmTitle: 'Delete ALL data?',
+                clearConfirmDesc: 'All your daily records will be permanently erased. Please take a backup first.',
+                cancelBtn: 'Cancel',
+                confirmDeleteBtn: 'Yes, Delete',
+                backupSuccess: 'Backup file downloaded!',
+                restoreSuccess: 'Data restored successfully!',
+                restoreError: 'Please select a valid JSON backup file.'
+            }
+        };
+
+        // Helper: Convert English digits to Bengali digits when lang === 'bn'
+        function toLocaleDigits(numStr) {
+            const str = String(numStr);
+            if (state.lang !== 'bn') return str;
+            const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+            return str.replace(/\d/g, d => bnDigits[d]);
+        }
+
+        // Helper: Format Currency in Indian numbering system (Lakhs/Crores)
+        function formatMoney(amount) {
+            const absVal = Math.abs(Number(amount) || 0);
+            const formatted = absVal.toLocaleString('en-IN', {
+                maximumFractionDigits: 2
+            });
+            const sign = amount < 0 ? '-' : '';
+            return `${sign}৳ ${toLocaleDigits(formatted)}`;
+        }
+
+        // Helper: Get Today's Date Key (YYYY-MM-DD in local timezone)
+        function getTodayKey() {
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        // Helper: Format Date Key nicely
+        function formatDateLabel(dateKey) {
+            const [y, m, d] = dateKey.split('-').map(Number);
+            const dateObj = new Date(y, m - 1, d);
+            const locale = state.lang === 'bn' ? 'bn-BD' : 'en-IN';
+            return dateObj.toLocaleDateString(locale, {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+                weekday: 'short'
+            });
+        }
+
+        // Helper: Format Time
+        function formatTime(isoString) {
+            const d = new Date(isoString);
+            const locale = state.lang === 'bn' ? 'bn-BD' : 'en-IN';
+            return d.toLocaleTimeString(locale, {
+                hour: 'numeric',
+                minute: '2-digit',
+                hour12: true
+            });
+        }
+
+        // ============================================================
+        // 3. PERSISTENCE (LOCALSTORAGE)
+        // ============================================================
+        function loadData() {
+            try {
+                const savedTx = localStorage.getItem(STORAGE_KEY_TX);
+                if (savedTx) {
+                    const parsed = JSON.parse(savedTx);
+                    if (Array.isArray(parsed)) {
+                        state.transactions = parsed;
+                    }
+                }
+                const savedLang = localStorage.getItem(STORAGE_KEY_LANG);
+                if (savedLang === 'bn' || savedLang === 'en') {
+                    state.lang = savedLang;
+                }
+            } catch (e) {
+                console.error('Failed to load local data:', e);
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY_TX, JSON.stringify(state.transactions));
+                localStorage.setItem(STORAGE_KEY_LANG, state.lang);
+            } catch (e) {
+                console.error('Failed to save data:', e);
+            }
+        }
+
+        // ============================================================
+        // 4. CORE ACTIONS
+        // ============================================================
+        function toggleLanguage() {
+            state.lang = state.lang === 'bn' ? 'en' : 'bn';
+            saveData();
+            renderAll();
+        }
+
+        function setMode(newMode) {
+            state.mode = newMode;
+            renderModeUI();
+            renderAmountButtons();
+        }
+
+        function addTransaction(amount) {
+            const num = parseFloat(amount);
+            if (isNaN(num) || num <= 0) {
+                showToast(i18n[state.lang].invalidAmount, false, 'error');
+                return;
+            }
+
+            const noteEl = document.getElementById('note-input');
+            const noteText = noteEl.value.trim();
+
+            const tx = {
+                id: 'tx_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                type: state.mode, // 'income' or 'expense'
+                amount: num,
+                note: noteText,
+                dateKey: getTodayKey(),
+                timestamp: new Date().toISOString()
+            };
+
+            state.transactions.unshift(tx);
+            state.lastAddedId = tx.id;
+            saveData();
+
+            // Clear inputs
+            noteEl.value = '';
+            document.getElementById('custom-amount-input').value = '';
+
+            // Feedback
+            const msgPrefix = state.mode === 'income' ? i18n[state.lang].addedIncomeToast : i18n[state.lang].addedExpenseToast;
+            showToast(`${msgPrefix} ${formatMoney(num)}`, true, state.mode);
+
+            renderAll();
+        }
+
+        function addCustomAmount() {
+            const input = document.getElementById('custom-amount-input');
+            addTransaction(input.value);
+        }
+
+        function undoLastTransaction() {
+            if (!state.lastAddedId) return;
+            state.transactions = state.transactions.filter(t => t.id !== state.lastAddedId);
+            state.lastAddedId = null;
+            saveData();
+            showToast(i18n[state.lang].undoneToast, false, 'info');
+            renderAll();
+        }
+
+        function confirmDeleteTx(id) {
+            const t = i18n[state.lang];
+            openModal(t.deleteConfirmTitle, t.deleteConfirmDesc, () => {
+                state.transactions = state.transactions.filter(item => item.id !== id);
+                saveData();
+                showToast(t.deletedToast, false, 'info');
+                renderAll();
+            });
+        }
+
+        function confirmClearAll() {
+            const t = i18n[state.lang];
+            openModal(t.clearConfirmTitle, t.clearConfirmDesc, () => {
+                state.transactions = [];
+                state.lastAddedId = null;
+                saveData();
+                showToast(t.deletedToast, false, 'info');
+                renderAll();
+            });
+        }
+
+        // ============================================================
+        // 5. NAVIGATION TABS
+        // ============================================================
+        function switchTab(tab) {
+            state.activeTab = tab;
+            ['home', 'history', 'backup'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+                const navBtn = document.getElementById(`nav-${t}`);
+                if (t === tab) {
+                    navBtn.classList.add('text-emerald-700', 'font-bold');
+                    navBtn.classList.remove('text-slate-400', 'font-medium');
+                } else {
+                    navBtn.classList.remove('text-emerald-700', 'font-bold');
+                    navBtn.classList.add('text-slate-400', 'font-medium');
+                }
+            });
+            if (tab === 'history') renderDailyHistory();
+            if (tab === 'backup') {
+                document.getElementById('total-entries-count').textContent = toLocaleDigits(state.transactions.length);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ============================================================
+        // 6. RENDER FUNCTIONS
+        // ============================================================
+        function renderAll() {
+            const t = i18n[state.lang];
+            document.documentElement.lang = state.lang;
+
+            // Static text translations
+            document.getElementById('app-title').textContent = t.appTitle;
+            document.getElementById('app-subtitle').textContent = t.appSubtitle;
+            document.getElementById('lang-toggle-label').textContent = t.langToggle;
+            document.getElementById('note-input').placeholder = t.notePlaceholder;
+            document.getElementById('custom-amount-input').placeholder = t.customPlaceholder;
+            document.getElementById('toast-undo-btn').textContent = t.undoBtn;
+            document.getElementById('modal-cancel-btn').textContent = t.cancelBtn;
+            document.getElementById('modal-confirm-btn').textContent = t.confirmDeleteBtn;
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (t[key]) el.textContent = t[key];
+            });
+
+            document.getElementById('today-date-text').textContent = formatDateLabel(getTodayKey());
+
+            renderSummary();
+            renderModeUI();
+            renderAmountButtons();
+            renderTodayList();
+            renderDailyHistory();
+            document.getElementById('total-entries-count').textContent = toLocaleDigits(state.transactions.length);
+
+            lucide.createIcons();
+        }
+
+        function renderSummary() {
+            const todayKey = getTodayKey();
+            let todayInc = 0, todayExp = 0;
+            let allInc = 0, allExp = 0;
+
+            state.transactions.forEach(tx => {
+                if (tx.type === 'income') {
+                    allInc += tx.amount;
+                    if (tx.dateKey === todayKey) todayInc += tx.amount;
+                } else {
+                    allExp += tx.amount;
+                    if (tx.dateKey === todayKey) todayExp += tx.amount;
+                }
+            });
+
+            const todayBal = todayInc - todayExp;
+            const allBal = allInc - allExp;
+
+            document.getElementById('today-income').textContent = formatMoney(todayInc);
+            document.getElementById('today-expense').textContent = formatMoney(todayExp);
+            document.getElementById('today-balance').textContent = formatMoney(todayBal);
+            document.getElementById('today-balance').className = `text-3xl font-extrabold mt-0.5 tracking-tight ${todayBal < 0 ? 'text-rose-600' : 'text-emerald-800'}`;
+
+            document.getElementById('alltime-balance').textContent = formatMoney(allBal);
+            document.getElementById('history-total-income').textContent = formatMoney(allInc);
+            document.getElementById('history-total-expense').textContent = formatMoney(allExp);
+        }
+
+        function renderModeUI() {
+            const t = i18n[state.lang];
+            const expBtn = document.getElementById('mode-expense-btn');
+            const incBtn = document.getElementById('mode-income-btn');
+            const badge = document.getElementById('mode-indicator-badge');
+            const customAddBtn = document.getElementById('custom-add-btn');
+            const gridTitleSpan = document.querySelector('#quick-grid-title span');
+
+            if (state.mode === 'expense') {
+                expBtn.className = 'tap-btn py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all duration-200 shadow-md bg-rose-600 text-white';
+                incBtn.className = 'tap-btn py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all duration-200 text-slate-600 hover:bg-white/60';
+                badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700';
+                badge.textContent = t.expenseBadge;
+                gridTitleSpan.textContent = t.quickAddExpense;
+                customAddBtn.className = 'tap-btn px-5 py-2.5 rounded-xl font-bold text-sm text-white bg-rose-600 hover:bg-rose-700 shadow-md transition flex items-center gap-1.5';
+            } else {
+                incBtn.className = 'tap-btn py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all duration-200 shadow-md bg-emerald-600 text-white';
+                expBtn.className = 'tap-btn py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all duration-200 text-slate-600 hover:bg-white/60';
+                badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+                badge.textContent = t.incomeBadge;
+                gridTitleSpan.textContent = t.quickAddIncome;
+                customAddBtn.className = 'tap-btn px-5 py-2.5 rounded-xl font-bold text-sm text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition flex items-center gap-1.5';
+            }
+        }
+
+        function renderAmountButtons() {
+            const container = document.getElementById('amount-buttons-grid');
+            const isExpense = state.mode === 'expense';
+            const btnStyle = isExpense
+                ? 'bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-800 active:bg-rose-200'
+                : 'bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-800 active:bg-emerald-200';
+            const sign = isExpense ? '-' : '+';
+
+            container.innerHTML = PRESET_AMOUNTS.map(amt => {
+                const label = toLocaleDigits(amt.toLocaleString('en-IN'));
+                return `
+                    <button onclick="addTransaction(${amt})" class="tap-btn ${btnStyle} border rounded-2xl py-3 px-1.5 font-bold text-sm sm:text-base shadow-xs transition flex flex-col items-center justify-center leading-tight">
+                        <span class="text-[10px] opacity-60 font-semibold">${sign}৳</span>
+                        <span>${label}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderTodayList() {
+            const t = i18n[state.lang];
+            const todayKey = getTodayKey();
+            const todayTxs = state.transactions.filter(tx => tx.dateKey === todayKey);
+            const listEl = document.getElementById('today-transactions-list');
+            document.getElementById('today-count-badge').textContent = toLocaleDigits(todayTxs.length);
+
+            if (todayTxs.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-6 text-slate-400 text-xs flex flex-col items-center gap-2">
+                        <i data-lucide="inbox" class="w-8 h-8 opacity-40"></i>
+                        <p>${t.noTxToday}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = todayTxs.map(tx => {
+                const isInc = tx.type === 'income';
+                const noteHtml = tx.note ? `<span class="text-xs text-slate-500 block truncate max-w-[160px]">${escapeHtml(tx.note)}</span>` : '';
+                return `
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-100 rounded-2xl p-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${isInc ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                                <i data-lucide="${isInc ? 'arrow-down-left' : 'arrow-up-right'}" class="w-4 h-4"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                                    <span>${isInc ? t.incomeLabel : t.expenseLabel}</span>
+                                    <span class="text-[11px] font-medium text-slate-400">• ${formatTime(tx.timestamp)}</span>
+                                </div>
+                                ${noteHtml}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="font-bold text-sm ${isInc ? 'text-emerald-700' : 'text-rose-700'}">
+                                ${isInc ? '+' : '-'}${formatMoney(tx.amount)}
+                            </span>
+                            <button onclick="confirmDeleteTx('${tx.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg transition">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderDailyHistory() {
+            const t = i18n[state.lang];
+            const container = document.getElementById('daily-history-container');
+
+            if (state.transactions.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-slate-400 text-xs flex flex-col items-center gap-2">
+                        <i data-lucide="calendar-off" class="w-8 h-8 opacity-40"></i>
+                        <p>${t.noHistory}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Group by dateKey
+            const groups = {};
+            state.transactions.forEach(tx => {
+                if (!groups[tx.dateKey]) {
+                    groups[tx.dateKey] = { income: 0, expense: 0, count: 0 };
+                }
+                if (tx.type === 'income') groups[tx.dateKey].income += tx.amount;
+                else groups[tx.dateKey].expense += tx.amount;
+                groups[tx.dateKey].count += 1;
+            });
+
+            // Sort newest date first
+            const sortedDates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+
+            container.innerHTML = sortedDates.map(dateKey => {
+                const g = groups[dateKey];
+                const net = g.income - g.expense;
+                return `
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between border-b border-slate-200/60 pb-2">
+                            <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                                <i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-600"></i>
+                                ${formatDateLabel(dateKey)}
+                            </span>
+                            <span class="text-[11px] font-semibold bg-white px-2 py-0.5 rounded-full border border-slate-200 text-slate-500">
+                                ${toLocaleDigits(g.count)} ${state.lang === 'bn' ? 'টি এন্ট্রি' : 'entries'}
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div>
+                                <p class="text-[10px] font-semibold text-emerald-700">${t.incomeLabel}</p>
+                                <p class="text-xs font-bold text-emerald-800 mt-0.5">${formatMoney(g.income)}</p>
+                            </div>
+                            <div class="border-x border-slate-200/70 px-1">
+                                <p class="text-[10px] font-semibold text-rose-700">${t.expenseLabel}</p>
+                                <p class="text-xs font-bold text-rose-800 mt-0.5">${formatMoney(g.expense)}</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-semibold text-slate-600">${t.netLabel}</p>
+                                <p class="text-xs font-bold mt-0.5 ${net < 0 ? 'text-rose-600' : 'text-slate-900'}">${formatMoney(net)}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ============================================================
+        // 7. BACKUP & RESTORE (JSON / CSV)
+        // ============================================================
+        function exportJSON() {
+            const payload = {
+                app: 'Daily Koti Taka',
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                transactions: state.transactions
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            downloadBlob(blob, `daily_koti_taka_backup_${getTodayKey()}.json`);
+            showToast(i18n[state.lang].backupSuccess, false, 'income');
+        }
+
+        function exportCSV() {
+            const headers = ['Date', 'Time', 'Type', 'Amount', 'Note'];
+            const rows = state.transactions.map(tx => [
+                tx.dateKey,
+                new Date(tx.timestamp).toLocaleTimeString('en-US', { hour12: false }),
+                tx.type,
+                tx.amount,
+                `"${(tx.note || '').replace(/"/g, '""')}"`
+            ]);
+            const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+            downloadBlob(blob, `daily_koti_taka_${getTodayKey()}.csv`);
+            showToast(i18n[state.lang].backupSuccess, false, 'income');
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const importedTxs = Array.isArray(parsed) ? parsed : parsed.transactions;
+                    if (!Array.isArray(importedTxs)) {
+                        throw new Error('Invalid format');
+                    }
+                    // Merge without duplicating IDs
+                    const existingIds = new Set(state.transactions.map(t => t.id));
+                    importedTxs.forEach(item => {
+                        if (item && item.id && !existingIds.has(item.id) && typeof item.amount === 'number') {
+                            state.transactions.push(item);
+                        }
+                    });
+                    // Sort newest first
+                    state.transactions.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                    saveData();
+                    renderAll();
+                    showToast(i18n[state.lang].restoreSuccess, false, 'income');
+                } catch (err) {
+                    showToast(i18n[state.lang].restoreError, false, 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function downloadBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // ============================================================
+        // 8. TOAST & MODAL HELPERS
+        // ============================================================
+        function showToast(message, showUndo = false, type = 'income') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const undoBtn = document.getElementById('toast-undo-btn');
+
+            document.getElementById('toast-message').textContent = message;
+            undoBtn.classList.toggle('hidden', !showUndo);
+
+            if (type === 'expense' || type === 'error') {
+                icon.className = 'w-2.5 h-2.5 rounded-full bg-rose-400 shrink-0';
+            } else if (type === 'income') {
+                icon.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+            } else {
+                icon.className = 'w-2.5 h-2.5 rounded-full bg-amber-300 shrink-0';
+            }
+
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+            }, showUndo ? 4000 : 2500);
+        }
+
+        function openModal(title, desc, onConfirm) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-desc').textContent = desc;
+            pendingModalAction = onConfirm;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingModalAction = null;
+        }
+
+        document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+            if (typeof pendingModalAction === 'function') pendingModalAction();
+            closeModal();
+        });
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Allow pressing Enter inside custom amount box
+        document.getElementById('custom-amount-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addCustomAmount();
+        });
+
+        // ============================================================
+        // 9. INITIALIZE APP
+        // ============================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            renderAll();
+        });
+    </script>
+</body>
+</html>

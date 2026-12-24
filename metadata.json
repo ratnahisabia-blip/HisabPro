@@ -1,0 +1,6 @@
+{
+  "name": "Daily Koti Taka",
+  "description": "Offline bilingual (Bengali & English) income and expense tracker with one-tap quick amounts, daily logs, and local JSON/CSV backup.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

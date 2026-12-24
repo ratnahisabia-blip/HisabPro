@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.56"
+        android:scaleY="0.56">
+        <!-- Bold filled wallet body -->
+        <path
+            android:fillColor="#FCD34D"
+            android:pathData="M18,28 C18,22.48 22.48,18 28,18 L76,18 C80.42,18 84,21.58 84,26 L84,30 L28,30 C24.69,30 22,32.69 22,36 C22,39.31 24.69,42 28,42 L86,42 C89.31,42 92,44.69 92,48 L92,82 C92,87.52 87.52,92 82,92 L28,92 C22.48,92 18,87.52 18,82 Z" />
+        <!-- Inner bill strip peeking out -->
+        <path
+            android:fillColor="#FFFBEB"
+            android:pathData="M28,22 L76,22 C78.21,22 80,23.79 80,26 L80,30 L28,30 C25.79,30 24,28.21 24,26 C24,23.79 25.79,22 28,22 Z" />
+        <!-- Wallet clasp flap -->
+        <path
+            android:fillColor="#065F46"
+            android:pathData="M64,58 C64,53.58 67.58,50 72,50 L92,50 L92,76 L72,76 C67.58,76 64,72.42 64,68 Z" />
+        <!-- Golden clasp button -->
+        <path
+            android:fillColor="#FCD34D"
+            android:pathData="M75,58a5,5 0 1,0 0,10a5,5 0 1,0 0,-10z" />
+        <!-- Crisp stylized accent bar representing wealth ledger lines -->
+        <path
+            android:fillColor="#065F46"
+            android:pathData="M30,54 L52,54 C54.21,54 56,55.79 56,58 C56,60.21 54.21,62 52,62 L30,62 C27.79,62 26,60.21 26,58 C26,55.79 27.79,54 30,54 Z" />
+        <path
+            android:fillColor="#065F46"
+            android:pathData="M30,68 L46,68 C48.21,68 50,69.79 50,72 C50,74.21 48.21,76 46,76 L30,76 C27.79,76 26,74.21 26,72 C26,69.79 27.79,68 30,68 Z" />
+    </group>
+</vector>
